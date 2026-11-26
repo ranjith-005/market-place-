@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/* light page, dark teal header, red calls to action, blue links and data (user choice: "like Clutch"; own brand and logo) */
+:root {
+  color-scheme: light;
+  --paper: #f3f5f5;
+  --card: #ffffff;
+  --ink: #17313b;
+  --muted: #56676d;
+  --line: rgb(23 49 59 / 0.14);
+  --brand: #1b6a89;
+  --brand-ink: #ffffff;
+  --accent: #1b6a89;
+  --cta: #e03a26;
+  --cta-ink: #ffffff;
+  --head: #17313b;
+  --head-ink: #ffffff;
+  --progress: #5ccb95;
+  --surface: #e8eef0;
+  --good: #19804f;
+  --bad: #c42e1b;
+}
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-accent: var(--accent);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-surface: var(--surface);
+  --color-cta: var(--cta);
+  --color-cta-ink: var(--cta-ink);
+  --color-head: var(--head);
+  --color-head-ink: var(--head-ink);
+  --color-progress: var(--progress);
+  --font-sans: var(--font-schibsted);
+  --font-display: var(--font-schibsted);
+}
+
+h1, h2, h3, .font-display { letter-spacing: -0.02em; font-weight: 600; }
+h1 { letter-spacing: -0.04em; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* motion tokens: one strong ease-out for everything the user presses or hovers */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+
+/* provider cards are not links themselves, so they don't lift; the border answers the pointer instead */
+.card-link { transition: border-color 150ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .card-link:hover { border-color: rgb(27 106 137 / 0.5); }
+}
+
+/* press feedback for every pressable thing; scale is motion, so reduced-motion keeps only the colour change */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .press { transform: none !important; }
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg px-5 text-base font-medium active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50;
+  transition: transform 160ms var(--ease-out), filter 150ms ease;
+  touch-action: manipulation;
+}
+@utility btn-primary { @apply btn bg-cta text-cta-ink; @media (hover: hover) and (pointer: fine) { &:hover { filter: brightness(0.92); } } }
+@utility btn-accent { @apply btn-primary; }
+@utility btn-ghost { @apply btn border border-line bg-card text-ink; @media (hover: hover) and (pointer: fine) { &:hover { filter: brightness(0.96); } } }
+@utility input {
+  @apply w-full min-h-11 rounded-lg border border-line bg-card px-3 py-2 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/15;
+}
+@utility label { @apply mb-1 block text-sm font-medium; }
+@utility card { @apply rounded-xl border border-line bg-card; }
+@utility chip { @apply inline-flex items-center rounded-full bg-paper px-2.5 py-0.5 text-xs text-muted; transition: color 150ms ease, background-color 150ms ease; }
+
+/* account menu: grows from its trigger, top right */
+@keyframes menu-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { [role=menu] { animation: none !important; } }

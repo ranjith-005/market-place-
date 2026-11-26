@@ -1,0 +1,33 @@
+-- Base service categories. They used to live only in seed.sql, but later migrations build on them,
+-- so they must exist before those migrations run (migrations always run before seeds).
+insert into public.categories (id, parent_id, slug, name) values (1, null, 'development', 'Development') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (2, 1, 'web-development', 'Web Development') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (3, 1, 'mobile-app-development', 'Mobile App Development') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (4, 1, 'software-development', 'Software Development') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (5, 1, 'ecommerce-development', 'Ecommerce Development') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (6, null, 'marketing', 'Marketing') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (7, 6, 'seo', 'SEO') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (8, 6, 'digital-marketing', 'Digital Marketing') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (9, 6, 'social-media-marketing', 'Social Media Marketing') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (10, 6, 'ppc', 'PPC') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (11, null, 'design', 'Design') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (12, 11, 'ui-ux-design', 'UI/UX Design') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (13, 11, 'branding', 'Branding') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (14, 11, 'web-design', 'Web Design') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (15, 11, 'video-production', 'Video Production') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (16, null, 'it-services', 'IT Services') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (17, 16, 'cloud-consulting', 'Cloud Consulting') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (18, 16, 'cybersecurity', 'Cybersecurity') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (19, 16, 'managed-it', 'Managed IT') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (20, 16, 'data-analytics', 'Data Analytics') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (21, null, 'ai', 'AI & Data') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (22, 21, 'ai-development', 'AI Development') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (23, 21, 'machine-learning', 'Machine Learning') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (24, 21, 'chatbots', 'Chatbots') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (25, 21, 'data-engineering', 'Data Engineering') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (26, null, 'business-services', 'Business Services') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (27, 26, 'accounting', 'Accounting') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (28, 26, 'hr-services', 'HR Services') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (29, 26, 'bpo', 'BPO') on conflict (id) do nothing;
+insert into public.categories (id, parent_id, slug, name) values (30, 26, 'translation', 'Translation') on conflict (id) do nothing;
+select setval('public.categories_id_seq', greatest((select max(id) from public.categories), 31));

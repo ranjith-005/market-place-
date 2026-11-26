@@ -1,0 +1,21 @@
+-- Full profile editor: team story, ideal client, social and tracking, industry and client-size splits, diversity.
+alter table providers
+  add column if not exists video_url text,
+  add column if not exists languages text[] not null default '{}',
+  add column if not exists story text,
+  add column if not exists ideal_budgets text[] not null default '{}',
+  add column if not exists ideal_sizes text[] not null default '{}',
+  add column if not exists ideal_employees text[] not null default '{}',
+  add column if not exists ideal_locations text,
+  add column if not exists ideal_industries text,
+  add column if not exists ideal_notes text,
+  add column if not exists timezone text,
+  add column if not exists linkedin_url text,
+  add column if not exists facebook_url text,
+  add column if not exists x_url text,
+  add column if not exists ga_id text,
+  add column if not exists custom_urls jsonb not null default '[]',
+  add column if not exists industries jsonb not null default '[]',
+  add column if not exists client_split jsonb not null default '[]',
+  add column if not exists diversity text[] not null default '{}',
+  add column if not exists diversity_na boolean not null default false;
