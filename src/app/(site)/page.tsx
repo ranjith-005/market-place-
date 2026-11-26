@@ -82,16 +82,24 @@ export default async function Home() {
   const groups = cats.filter((c) => c.parent_id === null);
   const services = cats.filter((c) => c.parent_id !== null);
   const firms = firmCount ?? ranked.total;
-  const top = ranked.items.slice(0, 9);
+  // an empty directory (fresh database) still renders: the preview falls back to a labelled sample firm
+  const SAMPLE = {
+    id: "", slug: "", name: "Sample firm", tagline: "Listings appear here once firms join", hq_city: "Your city", hq_country: "Anywhere",
+    hourly_rate: "50-99", min_project: 5000, team_size: "10-49", verified_tier: "none",
+    stats: { review_count: 0, verified_count: 0, avg_rating: 0, rank_score: 0 }, services: [],
+  } as unknown as (typeof ranked.items)[number];
+  const top = ranked.items.length ? ranked.items.slice(0, 9) : [SAMPLE];
   const open = top[0];
-  const { data: openReview } = await supabase
-    .from("reviews")
-    .select("project_title, reviewer_title, reviewer_company, overall, outcome, verified")
-    .eq("provider_id", open.id)
-    .eq("status", "published")
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: openReview } = open.id
+    ? await supabase
+        .from("reviews")
+        .select("project_title, reviewer_title, reviewer_company, overall, outcome, verified")
+        .eq("provider_id", open.id)
+        .eq("status", "published")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle()
+    : { data: null };
 
   type Q = { reviewer_name: string; reviewer_company: string; overall: number; providers: { name: string } | null };
   const queueRows = ((queue ?? []) as unknown as Q[])
