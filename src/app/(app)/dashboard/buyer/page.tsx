@@ -43,9 +43,20 @@ export default async function BuyerDashboard() {
           {(projects ?? []).map((p) => {
             const n = (p.project_responses as unknown as { count: number }[])?.[0]?.count ?? 0;
             return (
-              <li key={p.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
-                <span><Link href={`/projects/${p.id}`} className="font-medium hover:text-brand">{p.title}</Link> <span className="text-muted">· {p.budget} · {new Date(p.created_at).toLocaleDateString("en-GB")}</span></span>
-                <span className="flex items-center gap-2">{n > 0 && <span className="chip text-good">{n} {n === 1 ? "reply" : "replies"}</span>}<span className="chip">{p.status}</span></span>
+              <li key={p.id} className="card group relative flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:border-brand">
+                <span>
+                  {/* The link's ::after covers the whole card, so the entire row opens the project. */}
+                  <Link href={`/projects/${p.id}`} className="font-medium after:absolute after:inset-0 after:rounded-[inherit] group-hover:text-brand">{p.title}</Link>{" "}
+                  <span className="text-muted">· {p.budget} · {new Date(p.created_at).toLocaleDateString("en-GB")}</span>
+                </span>
+                <span className="flex items-center gap-3 text-xs">
+                  {n > 0 && <span className="font-medium text-good">{n} {n === 1 ? "reply" : "replies"}</span>}
+                  <span className="inline-flex items-center gap-1.5 text-muted">
+                    <span aria-hidden className={`size-2 rounded-full ${p.status === "open" ? "bg-good" : "bg-muted"}`} />
+                    {p.status === "open" ? "Open" : "Closed"}
+                  </span>
+                  <span aria-hidden className="text-sm font-medium text-brand">View project →</span>
+                </span>
               </li>
             );
           })}

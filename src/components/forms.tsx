@@ -5,6 +5,7 @@ import { requestQuote, signIn, submitReview, type FormState } from "@/app/action
 
 function Status({ state }: { state: FormState }) {
   if (state?.error) return <p role="alert" className="text-sm text-bad">{state.error}</p>;
+  if (state?.notice) return <p role="status" className="rounded-lg bg-good/10 p-3 text-sm text-good">{state.notice}</p>;
   return null;
 }
 

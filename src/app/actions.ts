@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient, getUser } from "@/lib/supabase/server";
 
-export type FormState = { ok?: boolean; error?: string; id?: string } | undefined;
+export type FormState = { ok?: boolean; error?: string; id?: string; notice?: string } | undefined;
 
 const str = (max: number) => z.string().trim().min(1).max(max);
 
@@ -103,15 +104,27 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const mode = form.get("mode");
   const next = form.get("next")?.toString() || "";
   const explicit = next.startsWith("/") && !next.startsWith("//") && next !== "/dashboard";
-  const { error } =
-    mode === "signup"
-      ? await supabase.auth.signUp({
-          email: email.data,
-          password: password.data,
-          options: { data: { full_name: form.get("full_name")?.toString() || undefined } },
-        })
-      : await supabase.auth.signInWithPassword({ email: email.data, password: password.data });
-  if (error) return { error: error.message };
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
+  const emailRedirectTo = `${origin}/auth/confirm?next=${encodeURIComponent(explicit ? next : "/")}`;
+  if (mode === "signup") {
+    const { data, error } = await supabase.auth.signUp({
+      email: email.data,
+      password: password.data,
+      options: { emailRedirectTo, data: { full_name: form.get("full_name")?.toString() || undefined } },
+    });
+    if (error) return { error: error.message };
+    // Email confirmation is on: there is no session until the link in the email is clicked.
+    if (!data.session) return { ok: true, notice: `Almost there. We sent a confirmation link to ${email.data}. Open it to finish creating your account.` };
+  } else {
+    const { error } = await supabase.auth.signInWithPassword({ email: email.data, password: password.data });
+    if (error?.code === "email_not_confirmed") {
+      await supabase.auth.resend({ type: "signup", email: email.data, options: { emailRedirectTo } });
+      return { error: `Your email isn't confirmed yet. We sent a new confirmation link to ${email.data}. Open it, then sign in.` };
+    }
+    if (error?.code === "invalid_credentials") return { error: "Wrong email or password. New here? Use Create account." };
+    if (error) return { error: error.message };
+  }
   if (explicit) redirect(next);
   // No destination asked for: firm owners land on their firm dashboard, everyone else on the buyer dashboard.
   const { data: auth } = await supabase.auth.getUser();
