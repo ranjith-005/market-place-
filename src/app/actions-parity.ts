@@ -2,12 +2,24 @@
 
 // Clutch-parity actions: shortlist, projects + SmartMatch, quote threads, packages, sponsorships, guided review.
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { submitReview, type FormState } from "@/app/actions";
 import { aiEnabled, matchFirms } from "@/lib/ai";
 import { searchProviders } from "@/lib/queries";
 import { getUser } from "@/lib/supabase/server";
+
+// Send a signed-out visitor to sign in, then back to the page they were on (taken from the Referer header).
+async function loginBack(): Promise<never> {
+  const h = await headers();
+  let back = "/";
+  try {
+    const ref = new URL(h.get("referer") ?? "");
+    if (ref.host === h.get("host")) back = ref.pathname + ref.search;
+  } catch {}
+  redirect(`/login?next=${encodeURIComponent(back)}`);
+}
 
 const str = (max: number) => z.string().trim().min(1).max(max);
 const entries = (form: FormData, skip: string[] = []) =>
@@ -16,7 +28,7 @@ const entries = (form: FormData, skip: string[] = []) =>
 // ---------- shortlist ----------
 export async function toggleShortlist(form: FormData) {
   const { supabase, user } = await getUser();
-  if (!user) redirect("/login");
+  if (!user) return loginBack();
   const provider_id = z.guid().parse(form.get("provider_id"));
   const { data } = await supabase.from("shortlists").select("provider_id").eq("provider_id", provider_id).maybeSingle();
   if (data) await supabase.from("shortlists").delete().eq("provider_id", provider_id).eq("user_id", user.id);
@@ -110,10 +122,34 @@ export async function respondToProject(form: FormData) {
   revalidatePath("/dashboard");
 }
 
+// A firm's reply to a project becomes a conversation: open (or reuse) a quote thread between the buyer and that firm.
+export async function messageFirmFromProject(form: FormData) {
+  const { supabase, user, profile } = await getUser();
+  if (!user) return loginBack();
+  const project_id = z.guid().parse(form.get("project_id"));
+  const provider_id = z.guid().parse(form.get("provider_id"));
+  const { data: project } = await supabase.from("projects").select("title, budget, timeline, buyer_id").eq("id", project_id).maybeSingle();
+  if (!project || project.buyer_id !== user.id) redirect("/dashboard/buyer");
+  const subject = `About my project "${project.title}"`;
+  const { data: existing } = await supabase.from("quote_requests").select("id").eq("buyer_id", user.id).eq("provider_id", provider_id).like("message", `${subject}%`).maybeSingle();
+  let id = existing?.id as string | undefined;
+  if (!id) {
+    const { data: created, error } = await supabase.from("quote_requests").insert({
+      provider_id, buyer_id: user.id,
+      name: profile?.full_name || user.email || "Buyer", email: user.email ?? "",
+      company: profile?.company ?? null, budget: project.budget, timeline: project.timeline,
+      message: `${subject}: thanks for your reply. Let's talk here.`,
+    }).select("id").single();
+    if (error || !created) redirect(`/projects/${project_id}?error=thread`);
+    id = created.id;
+  }
+  redirect(`/quotes/${id}`);
+}
+
 // ---------- quote threads ----------
 export async function sendQuoteMessage(form: FormData) {
   const { supabase, user } = await getUser();
-  if (!user) redirect("/login");
+  if (!user) return loginBack();
   const quote_id = z.guid().parse(form.get("quote_id"));
   const body = z.string().trim().min(1).max(4000).parse(form.get("body"));
   await supabase.from("quote_messages").insert({ quote_id, body, sender_id: user.id });

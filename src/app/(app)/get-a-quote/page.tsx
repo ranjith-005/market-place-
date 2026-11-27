@@ -2,7 +2,7 @@ import Link from "next/link";
 import { QuoteHero } from "@/components/quote-hero";
 import { getUser } from "@/lib/supabase/server";
 
-export const metadata = { title: "Get a quote" };
+export const metadata = { title: "Post a project" };
 
 export default async function GetAQuote() {
   const { supabase } = await getUser();
@@ -28,7 +28,7 @@ export default async function GetAQuote() {
 
       <section className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div>
-          <h1 className="font-display text-5xl leading-[1.05] sm:text-6xl">Connect with trusted firms for your next project.</h1>
+          <h1 className="font-display text-5xl leading-[1.05] sm:text-6xl">Post a project. We match you with firms that fit.</h1>
           <div className="mt-10"><QuoteHero /></div>
         </div>
         <div className="relative hidden h-[360px] lg:block" aria-hidden>
@@ -49,7 +49,7 @@ export default async function GetAQuote() {
         {[
           ["Tell us what you need", "A few lines are enough: the work, your budget and when you want to start."],
           ["We shortlist firms that fit", "Matched on service, budget and reviews. You choose who sees your project."],
-          ["Compare replies, then decide", "Firms reply in your dashboard. Message them, compare, and pick one."],
+          ["Compare replies, then decide", "Replies arrive in your inbox. Reply, compare, and pick one."],
         ].map(([t, d], i) => (
           <div key={t} className="card p-6">
             <p className="font-display text-3xl text-brand tabular-nums">{i + 1}</p>

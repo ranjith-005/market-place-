@@ -6,12 +6,16 @@ Built with **Next.js 16** (App Router), **Tailwind CSS 4**, **Supabase** (Postgr
 
 All firms, reviews and people in the seed data are fictional.
 
+## How it's organised
+
+See **[docs/flows.md](docs/flows.md)** for the system map and the six main journeys (also as a PDF in `docs/`). In short: one account can buy and sell, buyers use `/dashboard/buyer`, firms use `/dashboard`, and everyone has one inbox at `/messages`.
+
 ## Features
 
 - **Directory** with filters, a published ranking formula, labelled sponsored slots (paying never changes a score), a leaders matrix and side-by-side compare
 - **Firm profiles** with service-line splits, packages, portfolio, industries, client sizes and reviews
 - **Buyers:** post a project and get matched firms, shortlist, quote requests with message threads, a buyer dashboard and a unified inbox
-- **Firms:** a 5-step listing wizard, a full profile editor, Projects (each creates a portfolio item and a review request, from a document, a URL or by hand), reviews, project inquiries (incoming / in progress / archived), leads with CSV export, analytics, audience insights, AI visibility, marketing collateral, team and billing
+- **Firms:** a 5-step listing wizard, a full profile editor, Projects (each creates a portfolio item and a review request, from a document, a URL or by hand), reviews, project invitations (incoming / in progress / archived), leads with CSV export, analytics, audience insights, AI visibility, marketing collateral, team and billing
 - **Admins:** review moderation, new-listing approval and sponsorship management
 - **AI (optional):** assistant, SmartMatch, review summaries, review by chat and case-study extraction; rule-based fallbacks when no key is set
 

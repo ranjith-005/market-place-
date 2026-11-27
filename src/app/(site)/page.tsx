@@ -1,6 +1,6 @@
 import { BRAND } from "@/lib/brand";
 import { getCategories, searchProviders } from "@/lib/queries";
-import { createClient } from "@/lib/supabase/server";
+import { getUser } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -67,7 +67,11 @@ html .hero--centred .hero__lead, #buyers .card { --c-text: var(--ink); color: va
 `;
 
 export default async function Home() {
-  const supabase = await createClient();
+  const { supabase, user } = await getUser();
+  const { data: myFirm } = user ? await supabase.from("providers").select("id").eq("owner_id", user.id).maybeSingle() : { data: null };
+  // Signed-in visitors go to their dashboard instead of "Sign in"; firm owners don't see "List your firm".
+  const account = user ? `<a class="nav__link" href="${myFirm ? "/dashboard" : "/dashboard/buyer"}">Dashboard</a>` : `<a class="nav__link" href="/login">Sign in</a>`;
+  const secondary = myFirm ? `<a class="btn btn--secondary" href="/get-a-quote">Post a project</a>` : `<a class="btn btn--secondary" href="/list-your-firm">List your firm</a>`;
   const [cats, ranked, { data: queue }, { count: firmCount }] = await Promise.all([
     getCategories(),
     searchProviders({ sort: "rank" }),
@@ -147,7 +151,7 @@ export default async function Home() {
         <a class="nav__link" href="#buyers">Services ${CHEV}</a>
         <div class="nav__menu"><div class="wrap grid">
           ${menuCols}
-          <a class="menu-card span-3" href="/dashboard/new">
+          <a class="menu-card span-3" href="/list-your-firm">
             <div class="panel"><div class="stage stage--fade-br"><div class="at-corner" style="--ax:24px;--ay:24px">
               <div class="ui ui-panel ui-checks" data-ui="checklist"><div class="ui-checks__head"><div class="ui-title">New listing</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>2 of 3</div></div><div class="ui-checks__bar"><i data-checks-bar style="--k:0.66"></i></div><ul class="ui-checks__list"><li class="ui-check is-done">${CHECK}<span class="ui-check__label">Firm name and service</span></li><li class="ui-check is-done">${CHECK}<span class="ui-check__label">Rates and team size</span></li><li class="ui-check">${CHECK}<span class="ui-check__label">Invite three clients</span></li></ul></div>
             </div></div></div>
@@ -157,10 +161,11 @@ export default async function Home() {
         </div></div>
       </div>
       <div class="nav__item"><a class="nav__link" href="#ranking">Ranking</a></div>
-      <div class="nav__item"><a class="nav__link" href="#questions">Questions</a></div>
+      <div class="nav__item"><a class="nav__link" href="/how-it-works">How it works</a></div>
+      <div class="nav__item"><a class="nav__link" href="/get-a-quote">Post a project</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="nav__link" href="/login">Sign in</a>
+      ${account}
       <a class="btn btn--primary" href="/directory">Find a firm</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -174,7 +179,7 @@ export default async function Home() {
         <a class="pill" href="#ranking"><span>The ranking formula is public</span><span class="muted">See the three parts</span></a>
         <h1 id="hero-h">B2B service firms, ranked by reviews</h1>
         <p class="hero__lead">Compare ${firms} development, marketing, design and IT firms. A person reads every client review before it counts toward a firm's rank.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="/directory">Find a firm${ARROW}</a><a class="btn btn--secondary" href="/dashboard/new">List your firm</a></div>
+        <div class="btn-row"><a class="btn btn--primary" href="/directory">Find a firm${ARROW}</a>${secondary}</div>
       </div>
       <div class="hero__window" role="img" aria-label="The ${esc(BRAND.name)} review queue: new client reviews wait as Pending, are checked by a person, then published">
         <div class="ly-piece" aria-hidden="true">
@@ -347,7 +352,7 @@ export default async function Home() {
         <div class="span-2 footer__col"><h3>Directory</h3><ul><li><a href="/directory">All firms</a></li><li><a href="/compare">Compare</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Services</h3><ul>${groups.slice(0, 3).map((g) => `<li><a href="/directory/${esc(g.slug)}">${esc(g.name)}</a></li>`).join("")}</ul></div>
         <div class="span-2 footer__col"><h3>Ranking</h3><ul><li><a href="#ranking">The formula</a></li><li><a href="/methodology">Methodology</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="#questions">Buyers and firms</a></li><li><a href="/dashboard/new">List your firm</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Questions</h3><ul><li><a href="/how-it-works">How it works</a></li><li><a href="#questions">Buyers and firms</a></li><li><a href="/list-your-firm">List your firm</a></li></ul></div>
       </div>
       <div class="footer__legal"><span>&copy; 2026 ${esc(BRAND.name)} &nbsp; Listings and reviews on this build are demo data.</span><div class="socials"></div></div>
     </div>

@@ -2,7 +2,7 @@ import { ProjectWizard } from "@/components/project-wizard";
 import { requireFirm } from "@/lib/firm";
 import { getCategories } from "@/lib/queries";
 
-export const metadata = { title: "Add a project" };
+export const metadata = { title: "Add a case study" };
 
 export default async function NewProject() {
   const { firm } = await requireFirm("/dashboard/projects/new");

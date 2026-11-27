@@ -31,7 +31,7 @@ export function QuoteHero() {
         <label htmlFor="gq" className="sr-only">What do you need help with?</label>
         <input id="gq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="What do you need help with?"
           className="min-h-16 flex-1 rounded-xl border border-line bg-card px-6 text-lg outline-none focus:border-brand focus:ring-2 focus:ring-brand/15" />
-        <button className="btn-primary min-h-16 rounded-xl px-10 text-lg">{mode === "match" ? "Get a quote" : "Search firms"}</button>
+        <button className="btn-primary min-h-16 rounded-xl px-10 text-lg">{mode === "match" ? "Post a project" : "Search firms"}</button>
       </form>
       <p className="mt-8 text-sm font-medium uppercase tracking-[0.18em]">Popular searches</p>
       <div className="mt-3 flex flex-wrap gap-3">

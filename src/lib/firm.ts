@@ -15,3 +15,11 @@ export async function requireFirm(path: string) {
   if (!ctx.firm) redirect("/list-your-firm");
   return { ...ctx, firm: ctx.firm! };
 }
+
+// Same lookup without redirects, for layouts (which don't know the current path); pages do their own sign-in check.
+export const peekMyFirm = cache(async () => {
+  const { supabase, user } = await getUser();
+  if (!user) return { supabase, firm: null };
+  const { data: firm } = await supabase.from("providers").select("*").eq("owner_id", user.id).maybeSingle();
+  return { supabase, firm };
+});

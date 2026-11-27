@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { closeProject, inviteFirms, rematchProject } from "@/app/actions-parity";
+import { closeProject, inviteFirms, messageFirmFromProject, rematchProject } from "@/app/actions-parity";
 import { Stars, money } from "@/components/ui";
 import { getUser } from "@/lib/supabase/server";
 
@@ -17,7 +17,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
   if (!user) redirect(`/login?next=/projects/${id}`);
   const { data: project } = await supabase.from("projects").select("*, categories(name)").eq("id", id).maybeSingle();
   if (!project) notFound();
-  if (project.buyer_id !== user.id) redirect("/dashboard");
+  if (project.buyer_id !== user.id) redirect("/dashboard/buyer");
   const [{ data: matches }, { data: responses }] = await Promise.all([
     supabase.from("project_matches").select("*, providers(name, slug, hourly_rate, min_project, hq_city)").eq("project_id", id).order("score", { ascending: false }),
     supabase.from("project_responses").select("*, providers(name, slug)").eq("project_id", id).order("created_at"),
@@ -31,7 +31,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
   return (
     <div className="space-y-8">
       <div>
-        <Link href="/dashboard" className="text-sm text-muted">← Dashboard</Link>
+        <Link href="/dashboard/buyer" className="text-sm text-muted">← Buyer dashboard</Link>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className="font-display text-3xl">{project.title}</h1>
           <span className="chip">{project.status}</span>
@@ -83,7 +83,14 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
         <div className="mt-3 space-y-3">
           {(responses ?? []).map((r) => (
             <div key={r.id} className="card p-4">
-              <Link href={`/provider/${r.providers?.slug}`} className="font-medium">{r.providers?.name}</Link>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <Link href={`/provider/${r.providers?.slug}`} className="font-medium">{r.providers?.name}</Link>
+                <form action={messageFirmFromProject}>
+                  <input type="hidden" name="project_id" value={id} />
+                  <input type="hidden" name="provider_id" value={r.provider_id} />
+                  <button className="btn-primary min-h-9 px-4 text-sm">Reply</button>
+                </form>
+              </div>
               <p className="mt-1 whitespace-pre-line text-sm">{r.message}</p>
             </div>
           ))}

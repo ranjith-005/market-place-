@@ -20,7 +20,7 @@ export async function savePortfolio(form: FormData) {
   const { supabase, firm } = await ownFirm();
   const d = Portfolio.parse(Object.fromEntries([...form].filter(([, v]) => v !== "")));
   await supabase.from("portfolio_items").insert({ ...d, provider_id: firm.id });
-  revalidatePath("/dashboard/portfolio");
+  revalidatePath("/dashboard/projects");
   revalidatePath(`/provider/${firm.slug}`);
 }
 

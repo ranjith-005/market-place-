@@ -36,24 +36,23 @@ export function UserMenu({ name, hasFirm, firmSlug }: { name: string; hasFirm: b
     return () => { document.removeEventListener("mousedown", click); document.removeEventListener("keydown", key); };
   }, [open]);
 
+  // Two groups, each item once: what you buy, then (owners only) your firm.
+  const buyer: Item[] = [
+    { href: "/dashboard/buyer", label: "Buyer dashboard", icon: P.grid },
+    { href: "/messages", label: "Inbox", icon: P.chat },
+    { href: "/shortlist", label: "Shortlist", icon: P.bookmark },
+    { href: "/get-a-quote", label: "Post a project", icon: P.thumb },
+    { href: "/directory?review=1", label: "Write a review", icon: P.star },
+  ];
   const vendor: Item[] = hasFirm
     ? [
-        { href: "/dashboard", label: "My vendor dashboard", icon: P.grid },
-        { href: "/dashboard/ai-visibility", label: "AI visibility", icon: P.spark },
-        { href: "/dashboard/analytics", label: "Performance analytics", icon: P.chart },
-        { href: "/dashboard/projects", label: "Projects", icon: P.layers, tag: "NEW" },
-        { href: "/dashboard/reviews", label: "Request a review", icon: P.star },
-        { href: "/dashboard/profile", label: "Update company profile", icon: P.team },
+        { href: "/dashboard", label: "Firm dashboard", icon: P.grid },
+        { href: "/dashboard/profile", label: "Edit firm profile", icon: P.team },
+        { href: "/dashboard/projects", label: "Case studies", icon: P.layers },
+        { href: "/dashboard/reviews", label: "Reviews", icon: P.star },
+        { href: "/dashboard/analytics", label: "Performance", icon: P.chart },
       ]
     : [{ href: "/list-your-firm", label: "List your firm", icon: P.plus }];
-  const buyer: Item[] = [
-    { href: "/dashboard/buyer", label: "My buyer dashboard", icon: P.grid },
-    { href: "/shortlist", label: "Shortlist", icon: P.bookmark },
-    { href: "/messages", label: "Messages", icon: P.chat },
-    { href: "/get-a-quote", label: "SmartMatch recommendations", icon: P.thumb },
-    { href: "/directory", label: "Review a company", icon: P.star },
-    { href: "/account", label: "Update my profile", icon: P.person },
-  ];
   const row = (it: Item) => (
     <li key={it.href}>
       <Link href={it.href} role="menuitem" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-4 rounded-lg px-3 text-[15px] text-ink hover:bg-surface focus-visible:bg-surface">
@@ -78,11 +77,14 @@ export function UserMenu({ name, hasFirm, firmSlug }: { name: string; hasFirm: b
             <span className="flex min-w-0 items-center gap-3 font-semibold"><I d={P.person} /><span className="truncate">{name}</span></span>
             <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full text-xl hover:bg-surface">×</button>
           </div>
+          <p className="px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-muted">Buying</p>
+          <ul className="space-y-0.5">{buyer.map(row)}</ul>
+          <hr className="my-2 border-line" />
+          <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted">{hasFirm ? "Your firm" : "Selling"}</p>
           <ul className="space-y-0.5">{vendor.map(row)}</ul>
           {hasFirm && firmSlug && <p className="px-3 pb-1 text-xs text-muted"><Link href={`/provider/${firmSlug}`} onClick={() => setOpen(false)} className="underline">View public profile</Link></p>}
           <hr className="my-2 border-line" />
-          <ul className="space-y-0.5">{buyer.map(row)}</ul>
-          <hr className="my-2 border-line" />
+          <ul className="space-y-0.5">{row({ href: "/account", label: "Account settings", icon: P.person })}</ul>
           <form action={signOut}><button role="menuitem" className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-[15px] hover:bg-surface">Log out</button></form>
         </div>
       )}

@@ -4,7 +4,7 @@ import { CopyButton } from "@/components/copy-button";
 import { money } from "@/components/ui";
 import { requireFirm } from "@/lib/firm";
 
-export const metadata = { title: "Projects" };
+export const metadata = { title: "Case studies" };
 
 function Illustration() {
   return (
@@ -54,23 +54,23 @@ export default async function Projects() {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex items-center gap-3 font-display text-4xl">Projects <span className="rounded-full bg-muted px-3 py-0.5 text-lg text-white tabular-nums">{items?.length ?? 0}</span></h1>
+        <h1 className="flex items-center gap-3 font-display text-4xl">Case studies <span className="rounded-full bg-muted px-3 py-0.5 text-lg text-white tabular-nums">{items?.length ?? 0}</span></h1>
         <CopyButton text={`/review/new?provider=${firm.slug}`} label="Share your review link" />
       </div>
 
       <section className="grid items-center gap-8 overflow-hidden rounded-2xl bg-head p-8 text-head-ink md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:p-12">
         <Illustration />
         <div>
-          <h2 className="font-display text-3xl">Reviews and portfolio items live in Projects</h2>
+          <h2 className="font-display text-3xl">Case studies and their reviews live here</h2>
           <p className="mt-3 text-head-ink/80">Add a client project once. It becomes a portfolio item on your profile and gives you a review link with the project already filled in.</p>
-          <Link href="/dashboard/projects/new" className="btn-primary mt-6">+ Add a project</Link>
+          <Link href="/dashboard/projects/new" className="btn-primary mt-6">+ Add a case study</Link>
         </div>
       </section>
 
       <div className="grid gap-4 sm:grid-cols-3">
         {[
           { n: published, l: "Reviews published", icon: "☆", href: "/dashboard/reviews" },
-          { n: shown, l: "Portfolio items published", icon: "▣", href: "/dashboard/portfolio" },
+          { n: shown, l: "Case studies published", icon: "▣", href: "/dashboard/projects" },
           { n: pending, l: "Reviews in our check", icon: "◷", href: "/dashboard/reviews" },
         ].map((s) => (
           <Link key={s.l} href={s.href} className="card flex items-center gap-4 p-5 transition-colors hover:border-brand/40">

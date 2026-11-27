@@ -17,7 +17,7 @@ export default async function QuoteThread({ params }: PageProps<"/quotes/[id]">)
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <Link href="/dashboard" className="text-sm text-muted">← Dashboard</Link>
+      <Link href="/messages" className="text-sm text-muted">← Inbox</Link>
       <div>
         <h1 className="font-display text-3xl">Quote: {firm?.name}</h1>
         <p className="text-sm text-muted">{q.name}{q.company ? `, ${q.company}` : ""} · {q.budget} · {q.timeline}</p>

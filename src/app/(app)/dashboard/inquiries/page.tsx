@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { archiveInquiry } from "@/app/actions-dashboard";
 import { respondToProject } from "@/app/actions-parity";
+import { InboxTabs } from "@/components/inbox-tabs";
 import { requireFirm } from "@/lib/firm";
 
-export const metadata = { title: "Project inquiries" };
+export const metadata = { title: "Project invitations" };
 
 type Project = { id: string; title: string; description: string; budget: string; timeline: string; status: string; created_at: string };
 type Row = { project_id: string; score: number; reason: string | null; archived_at: string | null; projects: Project | null };
@@ -91,7 +92,7 @@ export default async function Inquiries() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-4xl">My project inquiries</h1>
+      <InboxTabs active="invitations" isFirm counts={{ invitations: incoming.length }} />
 
       <section className="relative overflow-hidden rounded-2xl bg-head p-8 text-head-ink sm:p-10">
         <svg className="pointer-events-none absolute -right-6 -top-6 h-56 w-72 text-progress/40" viewBox="0 0 200 160" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden>

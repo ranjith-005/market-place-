@@ -13,7 +13,11 @@ export function QuoteForm({ providerId, providerName }: { providerId: string; pr
   if (state?.ok) {
     return (
       <div className="rounded-lg bg-good/10 p-4 text-sm text-good">
-        Request sent. {providerName} will reply by email.
+        {state.id ? (
+          <>Request sent. {providerName}&apos;s reply will appear in your inbox. <a href={`/quotes/${state.id}`} className="font-medium underline">Open the conversation</a></>
+        ) : (
+          <>Request sent. {providerName} will reply by email. <a href="/login" className="underline">Sign in</a> next time to keep the conversation in your inbox.</>
+        )}
       </div>
     );
   }
@@ -104,7 +108,7 @@ export function AuthForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState(signIn, undefined);
   return (
     <form action={action} className="space-y-3">
-      <input type="hidden" name="next" value={next ?? "/dashboard"} />
+      <input type="hidden" name="next" value={next ?? ""} />
       <div><label className="label" htmlFor="a-name">Full name (new accounts)</label><input id="a-name" name="full_name" className="input" /></div>
       <div><label className="label" htmlFor="a-email">Email</label><input id="a-email" name="email" type="email" required className="input" /></div>
       <div><label className="label" htmlFor="a-pw">Password</label><input id="a-pw" name="password" type="password" minLength={8} required className="input" /></div>

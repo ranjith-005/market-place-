@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { signOut } from "@/app/actions";
+import { redirect } from "next/navigation";
 import { DayBars, HealthRing, Stat, dayRange } from "@/components/dash-charts";
 import { isoDaysAgo } from "@/lib/dates";
+import { NextSteps } from "@/components/next-steps";
 import { getMyFirm } from "@/lib/firm";
 
 export const metadata = { title: "Dashboard" };
@@ -12,77 +13,8 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
   const { supabase, user, profile, firm } = await getMyFirm();
   const { saved } = await searchParams;
 
-  const [{ data: myReviews }, { data: myProjects }, { data: myQuotes }] = await Promise.all([
-    supabase.from("reviews").select("id, project_title, status, provider_id, providers(name, slug)").eq("reviewer_id", user.id),
-    supabase.from("projects").select("id, title, status, created_at").eq("buyer_id", user.id).order("created_at", { ascending: false }),
-    supabase.from("quote_requests").select("id, message, created_at, providers(name)").eq("buyer_id", user.id).order("created_at", { ascending: false }),
-  ]);
-
-  const buying = (
-    <section id="buying" className="scroll-mt-32">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 className="font-display text-2xl">Your projects</h2>
-        <Link href="/projects/new" className="btn-ghost">Post a project</Link>
-      </div>
-      <ul className="mt-3 space-y-2 text-sm">
-        {(myProjects ?? []).map((pr) => (
-          <li key={pr.id} className="card flex justify-between p-4">
-            <Link href={`/projects/${pr.id}`} className="font-medium hover:text-brand">{pr.title}</Link>
-            <span className="chip">{pr.status}</span>
-          </li>
-        ))}
-        {!myProjects?.length && <li className="text-muted">Post a brief and we match firms to it.</li>}
-      </ul>
-      {(myQuotes ?? []).length > 0 && (
-        <>
-          <h3 className="mt-6 font-medium">Quotes you sent</h3>
-          <ul className="mt-2 space-y-2 text-sm">
-            {(myQuotes ?? []).map((q) => (
-              <li key={q.id} className="card flex justify-between gap-3 p-4">
-                <span className="truncate">{(q.providers as unknown as { name: string } | null)?.name}: {q.message}</span>
-                <Link href={`/quotes/${q.id}`} className="shrink-0 text-brand underline">Open thread</Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {(myReviews ?? []).length > 0 && (
-        <>
-          <h3 className="mt-6 font-medium">Reviews you wrote</h3>
-          <ul className="mt-2 space-y-2 text-sm">
-            {(myReviews ?? []).map((r) => {
-              const prov = r.providers as unknown as { name: string; slug: string } | null;
-              return (
-                <li key={r.id} className="card flex justify-between p-4">
-                  <span>{r.project_title}, <Link href={`/provider/${prov?.slug}`} className="text-brand">{prov?.name}</Link></span>
-                  <span className="chip">{r.status}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      )}
-    </section>
-  );
-
-  if (!firm) {
-    return (
-      <div className="space-y-12">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="font-display text-4xl">Welcome, {profile?.full_name ?? user.email}</h1>
-          <form action={signOut}><button className="btn-ghost">Sign out</button></form>
-        </div>
-        <div className="card flex flex-wrap items-center justify-between gap-6 p-6 sm:p-8">
-          <div className="max-w-xl">
-            <h2 className="font-display text-2xl">Run a service firm? List it free.</h2>
-            <p className="mt-2 text-muted">Five short steps: your company, project size and rate, locations, and the services you offer. Our team checks every listing before it goes live.</p>
-          </div>
-          <a href="/list-your-firm" className="btn-primary">List your firm</a>
-        </div>
-        {buying}
-      </div>
-    );
-  }
+  // Buyers have their own dashboard; this page is the firm's.
+  if (!firm) redirect("/dashboard/buyer");
 
   const [{ data: views }, { count: quoteCount }, { data: reviews }, { count: pkgCount }, { data: stats }, { data: services }, { count: locCount }, { count: portfolioCount }] = await Promise.all([
     supabase.from("profile_views").select("day, views").eq("provider_id", firm.id).gte("day", isoDaysAgo(60)),
@@ -94,6 +26,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
     supabase.from("provider_locations").select("id", { count: "exact", head: true }).eq("provider_id", firm.id),
     supabase.from("portfolio_items").select("id", { count: "exact", head: true }).eq("provider_id", firm.id),
   ]);
+  const { count: myReplies } = await supabase.from("quote_messages").select("id", { count: "exact", head: true }).eq("sender_id", user.id);
   const days = dayRange(60, (views ?? []).map((v) => ({ day: v.day, value: v.views })), isoDaysAgo);
   const views30 = days.slice(30).reduce((a, d) => a + d.value, 0);
   const svcTotal = (services ?? []).reduce((a, s) => a + s.focus_pct, 0);
@@ -106,7 +39,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
     { id: "rate", title: "Set your minimum project and rate", why: "Buyers filter the directory by budget.", href: "/dashboard/profile?section=clients_ideal", done: firm.min_project != null && !!firm.hourly_rate },
     { id: "loc", title: "Add your headquarters", why: "Buyers search by country and city.", href: "/dashboard/profile?section=locations", done: (locCount ?? 0) > 0 || !!firm.hq_city },
     { id: "svc", title: "Split your service lines to 100%", why: "Each service at 10% or more puts you in that directory.", href: "/dashboard/profile?section=services", done: svcTotal === 100 },
-    { id: "portfolio", title: "Add a portfolio project", why: "Buyers want to see work like theirs.", href: "/dashboard/portfolio", done: (portfolioCount ?? 0) > 0 },
+    { id: "portfolio", title: "Add a case study", why: "Buyers want to see work like theirs.", href: "/dashboard/projects/new", done: (portfolioCount ?? 0) > 0 },
     { id: "pkg", title: "Publish a package with a starting price", why: "Fixed-price packages answer the first question buyers ask.", href: "/dashboard/packages", done: (pkgCount ?? 0) > 0 },
     { id: "rev1", title: "Get your first client review", why: "Reviews are 100% of your score.", href: "/dashboard/reviews", done: reviewCount >= 1 },
     { id: "rev3", title: "Reach three reviews", why: "Your score grows with review count, up to a cap.", href: "/dashboard/reviews", done: reviewCount >= 3 },
@@ -116,6 +49,15 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
   const todo = tasks.filter((t) => !t.done);
   const doneTasks = tasks.filter((t) => t.done);
   const health = Math.round((doneTasks.length / tasks.length) * 100);
+  const profileTasks = tasks.filter((t) => ["about", "contact", "rate", "loc", "svc"].includes(t.id));
+  const steps = [
+    { label: "Listed", href: "/list-your-firm", done: Boolean(firm.submitted_at) || firm.published },
+    { label: "Approved", href: "/dashboard", done: firm.published },
+    { label: "Profile complete", href: profileTasks.find((t) => !t.done)?.href ?? "/dashboard/profile", done: profileTasks.every((t) => t.done) },
+    { label: "First case study", href: "/dashboard/projects/new", done: (portfolioCount ?? 0) > 0 },
+    { label: "First review", href: "/dashboard/reviews", done: reviewCount >= 1 },
+    { label: "Answer leads", href: "/dashboard/leads", done: (quoteCount ?? 0) > 0 && (myReplies ?? 0) > 0 },
+  ];
 
   return (
     <div className="space-y-12">
@@ -161,6 +103,8 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
         )}
       </section>
 
+      <NextSteps title="Getting your firm found" steps={steps} />
+
       <section className="card p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-display text-2xl">Overview</h2>
@@ -195,7 +139,6 @@ export default async function Dashboard({ searchParams }: PageProps<"/dashboard"
         )}
       </section>
 
-      {buying}
     </div>
   );
 }

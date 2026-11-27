@@ -32,6 +32,7 @@ export async function DirectoryView({ category, sp }: { category?: string; sp: R
   const current = categories.find((c) => c.slug === category);
   const pages = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
   const base = category ? `/directory/${category}` : "/directory";
+  const reviewMode = one(sp.review) === "1";
 
   const pageHref = (n: number) => {
     const u = new URLSearchParams();
@@ -56,9 +57,17 @@ export async function DirectoryView({ category, sp }: { category?: string; sp: R
         )}
       </p>
 
+      {reviewMode && (
+        <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/30 bg-brand/10 p-4 text-sm">
+          <p><strong>Writing a review?</strong> Search or filter to find the firm you worked with, then press <strong>Write a review</strong> on its card.</p>
+          <Link href={base} className="text-muted underline">Cancel</Link>
+        </div>
+      )}
+
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
         <form action={base} className="card h-fit space-y-5 p-5 text-sm">
           {filters.q && <input type="hidden" name="q" value={filters.q} />}
+          {reviewMode && <input type="hidden" name="review" value="1" />}
           <div>
             <label className="label" htmlFor="sort">Sort by</label>
             <select id="sort" name="sort" defaultValue={filters.sort} className="input">
@@ -72,7 +81,7 @@ export async function DirectoryView({ category, sp }: { category?: string; sp: R
             <p className="label">Service: {current?.name ?? "All"}</p>
             <div className="flex flex-wrap gap-1">
               {categories.filter((c) => c.parent_id === null).map((c) => (
-                <Link key={c.id} href={`/directory/${c.slug}`} className="chip hover:text-ink">{c.name}</Link>
+                <Link key={c.id} href={`/directory/${c.slug}${reviewMode ? "?review=1" : ""}`} className="chip hover:text-ink">{c.name}</Link>
               ))}
             </div>
           </div>
@@ -134,7 +143,7 @@ export async function DirectoryView({ category, sp }: { category?: string; sp: R
                 Sponsored placements are paid and shown apart from the ranking. Paying never changes a firm&apos;s score or position below.
               </p>
               {sponsors.map((p) => (
-                <ProviderCard key={`s-${p.id}`} p={p} sponsored certified={badges.get(p.id)?.certified} saved={saved.has(p.id)} />
+                <ProviderCard key={`s-${p.id}`} p={p} sponsored certified={badges.get(p.id)?.certified} saved={saved.has(p.id)} reviewMode={reviewMode} />
               ))}
               <h2 className="pt-4 font-display text-xl">Ranked by Vettd score</h2>
             </section>
@@ -146,6 +155,7 @@ export async function DirectoryView({ category, sp }: { category?: string; sp: R
               rank={(filters.page - 1) * PAGE_SIZE + i + 1}
               certified={badges.get(p.id)?.certified}
               saved={saved.has(p.id)}
+              reviewMode={reviewMode}
             />
           ))}
           {pages > 1 && (

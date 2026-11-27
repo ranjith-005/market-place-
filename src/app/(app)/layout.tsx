@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
 import Link from "next/link";
 import { AssistantWidget } from "@/components/assistant";
+import { ModeSwitch } from "@/components/mode-switch";
 import { UserMenu } from "@/components/user-menu";
 import { BRAND } from "@/lib/brand";
 import { getUser } from "@/lib/supabase/server";
@@ -31,17 +32,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <label htmlFor="top-q" className="sr-only">Search firms</label>
                 <input id="top-q" name="q" placeholder="Search" className="h-8 w-56 rounded-full border border-head-ink/40 bg-transparent px-4 text-sm text-head-ink placeholder:text-head-ink/70 outline-none focus:border-head-ink" />
               </form>
-              <Link href="/directory" className="hidden min-h-9 items-center px-2 hover:underline sm:inline-flex">Leave a review</Link>
-              <a href="/list-your-firm" className="hidden min-h-9 items-center px-2 hover:underline sm:inline-flex">For providers</a>
+              <Link href="/directory?review=1" className="hidden min-h-9 items-center px-2 hover:underline sm:inline-flex">Write a review</Link>
+              {myFirm ? (
+                <ModeSwitch />
+              ) : (
+                <a href="/list-your-firm" className="hidden min-h-9 items-center px-2 hover:underline sm:inline-flex">List your firm</a>
+              )}
               {profile?.role === "admin" && (
                 <>
                   <Link href="/admin/reviews" className="hidden min-h-9 items-center px-2 hover:underline md:inline-flex">Moderation</Link>
                   <Link href="/admin/sponsors" className="hidden min-h-9 items-center px-2 hover:underline md:inline-flex">Sponsors</Link>
                 </>
               )}
-              <Link href="/shortlist" aria-label="Saved firms" className="grid size-9 place-items-center rounded-full hover:bg-white/10">
-                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden><path d="M6 3h12v18l-6-4-6 4z" /></svg>
-              </Link>
+              {profile && (
+                <Link href="/shortlist" aria-label="Shortlist" className="grid size-9 place-items-center rounded-full hover:bg-white/10">
+                  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden><path d="M6 3h12v18l-6-4-6 4z" /></svg>
+                </Link>
+              )}
               {profile && (
                 <Link href="/messages" aria-label="Messages" className="grid size-9 place-items-center rounded-full hover:bg-white/10">
                   <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden><path d="M4 4h16v12H8l-4 4zM8 9h8M8 12h5" /></svg>
@@ -66,10 +73,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/assistant" className="hover:text-brand">Assistant</Link>
                 <Link href="/compare" className="hover:text-brand">Compare</Link>
                 <Link href="/methodology" className="hover:text-brand">How we rank</Link>
-                <a href="/list-your-firm" className="hover:text-brand">List your firm</a>
+                <Link href="/how-it-works" className="hover:text-brand">How it works</Link>
               </div>
               <span className="hidden h-8 w-px bg-line lg:block" aria-hidden />
-              <Link href="/get-a-quote" className="ml-auto text-[15px] font-semibold text-brand hover:underline lg:ml-0">Get a quote</Link>
+              <Link href="/get-a-quote" className="btn-primary ml-auto lg:ml-0">Post a project</Link>
             </nav>
           </div>
         </header>
@@ -79,6 +86,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-4 py-8 text-sm text-muted">
             <p>© 2026 {BRAND.name}. Listings and reviews on this build are demo data.</p>
             <div className="flex gap-4">
+              <Link href="/how-it-works">How it works</Link>
               <Link href="/methodology">Methodology</Link>
               <Link href="/directory">Browse firms</Link>
             </div>

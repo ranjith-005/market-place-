@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { messageFirmFromProject } from "@/app/actions-parity";
+import { InboxTabs } from "@/components/inbox-tabs";
 import { getUser } from "@/lib/supabase/server";
 
-export const metadata = { title: "Messages" };
+export const metadata = { title: "Inbox" };
 
 type Msg = { body: string; sender_id: string; created_at: string };
 type Thread = { id: string; with: string; sub: string; preview: string; at: string; yourTurn: boolean; side: "buyer" | "firm" };
@@ -15,11 +17,56 @@ function EmptyBubble() {
   );
 }
 
-export default async function Messages() {
+type Resp = { id: string; project_id: string; provider_id: string; message: string; created_at: string; providers: { name: string; slug: string } | null; projects: { title: string } | null };
+
+export default async function Messages({ searchParams }: PageProps<"/messages">) {
+  const { tab } = await searchParams;
   const { supabase, user } = await getUser();
-  if (!user) redirect("/login?next=/messages");
+  if (!user) redirect(`/login?next=${encodeURIComponent(tab === "responses" ? "/messages?tab=responses" : "/messages")}`);
 
   const { data: firm } = await supabase.from("providers").select("id, name").eq("owner_id", user.id).maybeSingle();
+  const { data: myProjects } = await supabase.from("projects").select("id").eq("buyer_id", user.id);
+  const projectIds = (myProjects ?? []).map((p) => p.id);
+  const { data: respRows } = projectIds.length
+    ? await supabase.from("project_responses").select("id, project_id, provider_id, message, created_at, providers(name, slug), projects(title)").in("project_id", projectIds).order("created_at", { ascending: false })
+    : { data: [] };
+  const responses = (respRows ?? []) as unknown as Resp[];
+  const { count: invites } = firm
+    ? await supabase.from("project_matches").select("project_id", { count: "exact", head: true }).eq("provider_id", firm.id).eq("invited", true).is("archived_at", null)
+    : { count: 0 };
+
+  if (tab === "responses") {
+    return (
+      <div className="max-w-4xl space-y-6">
+        <InboxTabs active="responses" isFirm={Boolean(firm)} counts={{ responses: responses.length, invitations: invites ?? 0 }} />
+        {responses.length === 0 ? (
+          <div className="py-6">
+            <p className="text-lg text-muted">When firms you invite to a project reply, their answers show up here. Reply to start a conversation.</p>
+            <Link href="/get-a-quote" className="btn-primary mt-6">Post a project</Link>
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {responses.map((r) => (
+              <li key={r.id} className="card p-5 text-sm">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-medium">{r.providers?.name} <span className="font-normal text-muted">replied to</span> <Link href={`/projects/${r.project_id}`} className="text-brand underline">{r.projects?.title}</Link></p>
+                    <p className="text-xs text-muted">{new Date(r.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>
+                  </div>
+                  <form action={messageFirmFromProject}>
+                    <input type="hidden" name="project_id" value={r.project_id} />
+                    <input type="hidden" name="provider_id" value={r.provider_id} />
+                    <button className="btn-primary min-h-9 px-4 text-sm">Reply</button>
+                  </form>
+                </div>
+                <p className="mt-2 whitespace-pre-line">{r.message}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
   const [{ data: sent }, { data: received }] = await Promise.all([
     supabase.from("quote_requests").select("id, message, created_at, providers(name), quote_messages(body, sender_id, created_at)").eq("buyer_id", user.id),
     firm
@@ -39,29 +86,34 @@ export default async function Messages() {
     }),
   ].sort((a, b) => b.at.localeCompare(a.at));
 
+  const tabs = <InboxTabs active="conversations" isFirm={Boolean(firm)} counts={{ conversations: threads.filter((t) => t.yourTurn).length, responses: responses.length, invitations: invites ?? 0 }} />;
+
   if (!threads.length) {
     return (
-      <div className="max-w-3xl py-10">
+      <div className="max-w-4xl space-y-6">
+      {tabs}
+      <div className="max-w-3xl py-4">
         <EmptyBubble />
-        <h1 className="mt-6 font-display text-4xl">No messages yet</h1>
-        <p className="mt-3 text-lg text-muted">When you contact a firm or ask for a quote, their replies show up here.</p>
+        <h2 className="mt-6 font-display text-3xl">No conversations yet</h2>
+        <p className="mt-3 text-lg text-muted">When you request a quote from a firm, or a buyer contacts your firm, the conversation shows up here.</p>
         <Link href="/directory" className="btn-primary mt-8 min-h-14 px-8 text-lg">Find a service provider <span aria-hidden>›</span></Link>
         <p className="mt-8 text-lg">
           <span className="text-muted">Not sure where to start? </span>
-          <Link href="/get-a-quote" className="font-semibold text-brand hover:underline">Get matched with a firm <span aria-hidden>›</span></Link>
+          <Link href="/get-a-quote" className="font-semibold text-brand hover:underline">Post a project and get matched <span aria-hidden>›</span></Link>
         </p>
+      </div>
       </div>
     );
   }
 
   return (
     <div className="max-w-4xl">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      {tabs}
+      <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-4xl">Messages</h1>
-          <p className="mt-1 text-muted">{threads.length} {threads.length === 1 ? "conversation" : "conversations"}{threads.some((t) => t.yourTurn) ? ` · ${threads.filter((t) => t.yourTurn).length} waiting for you` : ""}</p>
+          <p className="text-muted">{threads.length} {threads.length === 1 ? "conversation" : "conversations"}{threads.some((t) => t.yourTurn) ? ` · ${threads.filter((t) => t.yourTurn).length} waiting for you` : ""}</p>
         </div>
-        <Link href="/get-a-quote" className="btn-ghost">Get a quote</Link>
+        <Link href="/get-a-quote" className="btn-ghost">Post a project</Link>
       </div>
       <ul className="mt-6 divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
         {threads.map((t) => (

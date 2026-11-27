@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { PageHead, Stat } from "@/components/dash-charts";
+import { NextSteps } from "@/components/next-steps";
 import { getMyFirm } from "@/lib/firm";
 
 export const metadata = { title: "Buyer dashboard" };
 
 export default async function BuyerDashboard() {
-  const { supabase, user } = await getMyFirm("/dashboard/buyer");
+  const { supabase, user, firm } = await getMyFirm("/dashboard/buyer");
   const [{ data: projects }, { data: quotes }, { data: reviews }, { count: saved }] = await Promise.all([
     supabase.from("projects").select("id, title, status, budget, created_at, project_responses(count)").eq("buyer_id", user.id).order("created_at", { ascending: false }),
     supabase.from("quote_requests").select("id, message, created_at, providers(name, slug), quote_messages(created_at, sender_id)").eq("buyer_id", user.id).order("created_at", { ascending: false }),
@@ -14,11 +15,21 @@ export default async function BuyerDashboard() {
   ]);
   const replies = (projects ?? []).reduce((a, p) => a + ((p.project_responses as unknown as { count: number }[])?.[0]?.count ?? 0), 0);
 
+  const firmReplied = (quotes ?? []).some((q) => ((q.quote_messages ?? []) as { sender_id: string }[]).some((m) => m.sender_id !== user.id));
+  const steps = [
+    { label: "Find firms", href: "/directory", done: (saved ?? 0) > 0 || (quotes?.length ?? 0) > 0 || (projects?.length ?? 0) > 0 },
+    { label: "Request a quote or post a project", href: "/get-a-quote", done: (quotes?.length ?? 0) > 0 || (projects?.length ?? 0) > 0 },
+    { label: "Compare replies", href: replies > 0 ? "/messages?tab=responses" : "/messages", done: replies > 0 || firmReplied },
+    { label: "Hire and close the project", href: projects?.[0] ? `/projects/${projects[0].id}` : "/get-a-quote", done: (projects ?? []).some((p) => p.status === "closed") },
+    { label: "Write a review", href: "/directory?review=1", done: (reviews?.length ?? 0) > 0 },
+  ];
+
   return (
     <div className="space-y-10">
       <PageHead title="Buyer dashboard" intro="Projects you posted, quotes you asked for, and reviews you wrote.">
-        <Link href="/get-a-quote" className="btn-primary">Get a quote</Link>
+        <Link href="/get-a-quote" className="btn-primary">Post a project</Link>
       </PageHead>
+      <NextSteps title="Your next steps" steps={steps} />
       <div className="grid gap-3 sm:grid-cols-4">
         <Stat label="Projects posted" value={projects?.length ?? 0} />
         <Stat label="Firm replies" value={replies} />
@@ -38,14 +49,17 @@ export default async function BuyerDashboard() {
               </li>
             );
           })}
-          {!projects?.length && <li className="card p-6 text-muted">No projects yet. <Link href="/get-a-quote" className="text-brand underline">Get matched with firms</Link>.</li>}
+          {!projects?.length && <li className="card p-6 text-muted">No projects yet. <Link href="/get-a-quote" className="text-brand underline">Post a project and get matched</Link>.</li>}
         </ul>
       </section>
 
       <section id="messages" className="scroll-mt-32">
-        <h2 className="font-display text-2xl">Messages</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-display text-2xl">Latest conversations</h2>
+          <Link href="/messages" className="text-sm text-brand underline underline-offset-4">Open inbox</Link>
+        </div>
         <ul className="mt-3 divide-y divide-line rounded-xl border border-line bg-card text-sm">
-          {(quotes ?? []).map((q) => {
+          {(quotes ?? []).slice(0, 3).map((q) => {
             const prov = q.providers as unknown as { name: string; slug: string } | null;
             const msgs = (q.quote_messages ?? []) as { created_at: string; sender_id: string }[];
             const last = msgs.sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1);
@@ -76,9 +90,18 @@ export default async function BuyerDashboard() {
               </li>
             );
           })}
-          {!reviews?.length && <li className="card p-6 text-muted">You haven&apos;t reviewed a firm yet. <Link href="/directory" className="text-brand underline">Find one you worked with</Link>.</li>}
+          {!reviews?.length && <li className="card p-6 text-muted">You haven&apos;t reviewed a firm yet. <Link href="/directory?review=1" className="text-brand underline">Write a review</Link>.</li>}
         </ul>
       </section>
+      {!firm && (
+        <section className="card flex flex-wrap items-center justify-between gap-6 p-6 sm:p-8">
+          <div className="max-w-xl">
+            <h2 className="font-display text-2xl">Run a service firm? List it free.</h2>
+            <p className="mt-2 text-muted">Five short steps. Our team checks every listing before it goes live. You keep this buyer dashboard too.</p>
+          </div>
+          <a href="/list-your-firm" className="btn-primary">List your firm</a>
+        </section>
+      )}
     </div>
   );
 }

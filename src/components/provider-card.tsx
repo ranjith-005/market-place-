@@ -31,12 +31,15 @@ export function ProviderCard({
   certified = false,
   saved = false,
   sponsored = false,
+  reviewMode = false,
 }: {
   p: SearchItem;
   rank?: number;
   certified?: boolean;
   saved?: boolean;
   sponsored?: boolean;
+  /** Directory opened from "Write a review": the main button writes a review instead of requesting a quote. */
+  reviewMode?: boolean;
 }) {
   return (
     <article className={`card card-link grid gap-4 p-5 md:grid-cols-[1fr_260px] ${sponsored ? "border-brand/40" : ""}`}>
@@ -71,7 +74,11 @@ export function ProviderCard({
           <dt>HQ</dt><dd className="truncate text-ink">{p.hq_city}</dd>
         </dl>
         <div className="mt-auto flex flex-wrap gap-2 [&>*]:flex-1">
-          <Link href={`/provider/${p.slug}#quote`} className="btn-primary basis-full">Get a quote</Link>
+          {reviewMode ? (
+            <Link href={`/review/new?provider=${p.slug}`} className="btn-primary basis-full">Write a review</Link>
+          ) : (
+            <Link href={`/provider/${p.slug}#quote`} className="btn-primary basis-full">Request a quote</Link>
+          )}
           <ShortlistButton providerId={p.id} saved={saved} />
           <Link href={`/compare?ids=${p.id}`} className="btn-ghost">Compare</Link>
         </div>
