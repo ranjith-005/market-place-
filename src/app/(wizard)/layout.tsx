@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import { Manrope } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import "../(app)/globals.css";
 
-const schibsted = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"] });
+const face = Manrope({ variable: "--font-face", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: `List your firm · ${BRAND.name}`, template: `%s · ${BRAND.name}` },
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function WizardLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${schibsted.variable} antialiased`}>{children}</body>
+      <body className={`${face.variable} antialiased`}>{children}</body>
     </html>
   );
 }

@@ -25,7 +25,7 @@ export function AssistantChat({ compact = false }: { compact?: boolean }) {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ block: "nearest" }), [msgs, busy]);
+  useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [msgs, busy]);
 
   async function ask(text: string) {
     if (!text.trim() || busy) return;

@@ -22,7 +22,7 @@ const RATES = ["<25", "25-49", "50-99", "100-149", "150-199", "200+"];
 const MIN_PROJECT = [1000, 5000, 10000, 25000, 50000, 75000, 100000, 250000];
 const YEARS = Array.from({ length: 2026 - 1950 + 1 }, (_, i) => 2026 - i);
 const COUNTRIES = ["India", "United States", "United Kingdom", "Canada", "Australia", "Germany", "Poland", "Ukraine", "Netherlands", "Spain", "Portugal", "France", "Singapore", "UAE", "Philippines", "Brazil", "Mexico", "Argentina", "Romania"];
-const SLICE = ["#1b6a89", "#5ccb95", "#2f8f9d", "#17313b", "#7fb8cc", "#3aa676", "#0f4c63", "#9ed8bb", "#4f7f8f", "#2b5d4a"];
+const SLICE = ["#1d5fd1", "#4f8ff0", "#0f1623", "#93bbf7", "#2b4a7e", "#6b7fa8", "#0b3d91", "#bcd3f5", "#3a6fd8", "#1f2f4d"];
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 function Field({ id, label, optional, hint, children }: { id: string; label: string; optional?: boolean; hint?: string; children: React.ReactNode }) {

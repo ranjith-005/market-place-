@@ -50,11 +50,10 @@ const PAGE_CSS = `
 .vp__score { font-variant-numeric: tabular-nums; font-weight: 500; }
 @media (max-width: 639px) { .vp__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 #buyers .panel { --p-h: 300px; }
-html .nav { background: #17313b; color: #ffffff; border-color: transparent; }
-html .nav .nav__logo, html .nav__item > .nav__link, html .nav__actions > .nav__link, html .nav__toggle { color: #ffffff; }
-html .nav__item > .nav__link:hover, html .nav__actions > .nav__link:hover { color: rgb(255 255 255 / .8); }
+html .nav { background: rgb(241 244 249 / .86); border-bottom: 1px solid rgb(17 24 39 / .08); }
+.hero h1 .hl { color: var(--p-accent); }
 html .nav__menu, html .nav__menu a { color: var(--p-ink); }
-html .hero--centred .hero__window, html #buyers .panel { background: radial-gradient(70% 90% at 50% 0%, rgb(27 106 137 / .10), transparent 70%), #ffffff; }
+html .hero--centred .hero__window, html #buyers .panel { background: radial-gradient(70% 90% at 50% 0%, rgb(29 95 209 / .10), transparent 70%), #ffffff; }
 html .hero--centred .hero__lead, #buyers .card { --c-text: var(--ink); color: var(--ink); }
 .vp__top > div, .vp > * { min-width: 0; }
 .vp p, .vp span, .vp b { overflow-wrap: anywhere; white-space: normal; }
@@ -139,7 +138,7 @@ export default async function Home() {
 
   const html = `
 <!-- type: software
-     deal: hero centred, nav mega, close word, footer columns, rhythm space, buttons tonal, mark wordmark, ground sage, effect none
+     deal: hero centred, nav mega, close word, footer columns, rhythm space, buttons solid, mark wordmark, ground sky + topglow (blue restyle 2026-12-14), effect none
      moments: line-carries-colour on #ranking -->
 <header class="nav">
   <div class="wrap nav__bar">
@@ -177,7 +176,7 @@ export default async function Home() {
     <div class="wrap"><div class="hero-text">
       <div class="hero__c">
         <a class="pill" href="#ranking"><span>The ranking formula is public</span><span class="muted">See the three parts</span></a>
-        <h1 id="hero-h">B2B service firms, ranked by reviews</h1>
+        <h1 id="hero-h">B2B service firms, <span class="hl">ranked by reviews</span></h1>
         <p class="hero__lead">Compare ${firms} development, marketing, design and IT firms. A person reads every client review before it counts toward a firm's rank.</p>
         <div class="btn-row"><a class="btn btn--primary" href="/directory">Find a firm${ARROW}</a>${secondary}</div>
       </div>

@@ -38,7 +38,7 @@ export function ReviewInterview({ providerId, slug, firm, defaultName }: { provi
     }
   }
 
-  useEffect(() => end.current?.scrollIntoView({ block: "nearest" }), [msgs, draft]);
+  useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [msgs, draft]);
 
   async function send(e: React.FormEvent) {
     e.preventDefault();

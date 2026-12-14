@@ -15,7 +15,7 @@ export default async function Collateral() {
   const rating = stats?.avg_rating ? Number(stats.avg_rating).toFixed(1) : "–";
   const count = stats?.review_count ?? 0;
 
-  const badge = `<a href="${profile}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#17313b;color:#ffffff;font:500 14px/1.2 system-ui,sans-serif;text-decoration:none"><span style="color:#5ccb95;font-weight:700">Vettd</span><span>${rating} ★ · ${count} verified reviews</span></a>`;
+  const badge = `<a href="${profile}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:#0f1623;color:#ffffff;font:500 14px/1.2 system-ui,sans-serif;text-decoration:none"><span style="color:#7fb0ff;font-weight:700">Vettd</span><span>${rating} ★ · ${count} verified reviews</span></a>`;
   const email = `Hi [name],\n\nThanks again for working with us on [project]. Would you share a short review of the work on Vettd? It takes about five minutes, and a person on their team checks it before it's published:\n${reviewLink}\n\nThank you,\n[your name], ${firm.name}`;
   const share = encodeURIComponent(profile);
 

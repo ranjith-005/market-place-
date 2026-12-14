@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
-/* light page, dark teal header, red calls to action, blue links and data (user choice: "like Clutch"; own brand and logo) */
+/* blue theme (user choice 2026-12-14): blue-grey paper, navy top bar, blue calls to action and links */
 :root {
   color-scheme: light;
-  --paper: #f3f5f5;
+  --paper: #f1f4f9;
   --card: #ffffff;
-  --ink: #17313b;
-  --muted: #56676d;
-  --line: rgb(23 49 59 / 0.14);
-  --brand: #1b6a89;
+  --ink: #111827;
+  --muted: #4b5563;
+  --line: rgb(17 24 39 / 0.12);
+  --brand: #1d5fd1;
   --brand-ink: #ffffff;
-  --accent: #1b6a89;
-  --cta: #e03a26;
+  --accent: #1d5fd1;
+  --cta: #1d5fd1;
   --cta-ink: #ffffff;
-  --head: #17313b;
+  --head: #0f1623;
   --head-ink: #ffffff;
-  --progress: #5ccb95;
-  --surface: #e8eef0;
+  --progress: #4f8ff0;
+  --surface: #e6ecf5;
   --good: #19804f;
   --bad: #c42e1b;
 }
@@ -37,8 +37,8 @@
   --color-head: var(--head);
   --color-head-ink: var(--head-ink);
   --color-progress: var(--progress);
-  --font-sans: var(--font-schibsted);
-  --font-display: var(--font-schibsted);
+  --font-sans: var(--font-face);
+  --font-display: var(--font-face);
 }
 
 h1, h2, h3, .font-display { letter-spacing: -0.02em; font-weight: 600; }
@@ -51,7 +51,7 @@ h1 { letter-spacing: -0.04em; }
 /* provider cards are not links themselves, so they don't lift; the border answers the pointer instead */
 .card-link { transition: border-color 150ms ease; }
 @media (hover: hover) and (pointer: fine) {
-  .card-link:hover { border-color: rgb(27 106 137 / 0.5); }
+  .card-link:hover { border-color: rgb(29 95 209 / 0.5); }
 }
 
 /* press feedback for every pressable thing; scale is motion, so reduced-motion keeps only the colour change */
@@ -60,7 +60,7 @@ h1 { letter-spacing: -0.04em; }
 }
 
 body {
-  background: var(--paper);
+  background: radial-gradient(60% 420px at 50% 0, rgb(29 95 209 / 0.10), transparent), var(--paper);
   color: var(--ink);
   font-family: var(--font-sans), system-ui, sans-serif;
 }

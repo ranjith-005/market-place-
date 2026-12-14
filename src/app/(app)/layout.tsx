@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import { Manrope } from "next/font/google";
 import Link from "next/link";
 import { AssistantWidget } from "@/components/assistant";
 import { ModeSwitch } from "@/components/mode-switch";
@@ -8,7 +8,7 @@ import { BRAND } from "@/lib/brand";
 import { getUser } from "@/lib/supabase/server";
 import "./globals.css";
 
-const schibsted = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"] });
+const face = Manrope({ variable: "--font-face", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} — B2B service partners, vetted`, template: `%s · ${BRAND.name}` },
@@ -20,12 +20,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { data: myFirm } = user ? await supabase.from("providers").select("slug").eq("owner_id", user.id).maybeSingle() : { data: null };
   return (
     <html lang="en">
-      <body className={`${schibsted.variable} antialiased`}>
+      <body className={`${face.variable} antialiased`}>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-30 btn-ghost">
           Skip to content
         </a>
         <header className="sticky top-0 z-20">
-          {/* top bar: account and quick links, dark teal */}
+          {/* top bar: account and quick links, dark navy */}
           <div className="bg-head text-head-ink">
             <nav aria-label="Account" className="mx-auto flex h-11 max-w-6xl items-center justify-end gap-1 px-4 text-sm sm:gap-2">
               <form action="/directory" className="mr-auto hidden md:block" role="search">

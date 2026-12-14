@@ -48,7 +48,7 @@ const DIVERSITY = [
   { key: "women", t: "Women-owned", points: ["At least 51% owned by women.", "Without an existing certificate we confirm ownership on a short video call."] },
   { key: "disability", t: "Disability-owned", points: ["At least 51% owned by a person with a disability.", "Without an existing certificate we confirm ownership on a short video call."] },
 ];
-const SLICE = ["#1b6a89", "#5ccb95", "#2f8f9d", "#17313b", "#7fb8cc", "#3aa676", "#0f4c63", "#9ed8bb", "#4f7f8f", "#2b5d4a"];
+const SLICE = ["#1d5fd1", "#4f8ff0", "#0f1623", "#93bbf7", "#2b4a7e", "#6b7fa8", "#0b3d91", "#bcd3f5", "#3a6fd8", "#1f2f4d"];
 
 function Field({ id, label, optional, hint, children }: { id: string; label: string; optional?: boolean; hint?: string; children: React.ReactNode }) {
   return (

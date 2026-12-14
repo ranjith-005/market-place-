@@ -27,7 +27,7 @@ export function TierBadge({ tier }: { tier: "none" | "verified" | "premier" }) {
   );
 }
 
-const PALETTE = ["#1b6a89", "#5ccb95", "#7fb8cc", "#17313b"];
+const PALETTE = ["#1d5fd1", "#4f8ff0", "#93bbf7", "#0f1623"];
 
 export function FocusBar({ services }: { services: { name: string; focus_pct: number }[] }) {
   return (
