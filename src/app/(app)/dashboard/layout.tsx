@@ -44,16 +44,16 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <FirmShell sidebar={
-      <aside className="min-w-0 lg:sticky lg:top-32 lg:max-h-[calc(100dvh-9rem)] lg:self-start lg:overflow-y-auto">
+      <aside className="dash-side min-w-0 rounded-2xl bg-head p-4 text-head-ink lg:sticky lg:top-32 lg:max-h-[calc(100dvh-9rem)] lg:self-start lg:overflow-y-auto">
         <div className="flex items-center gap-3">
-          <div className="grid size-12 place-items-center rounded-lg bg-surface font-display text-xl text-brand" aria-hidden>{firm.name.slice(0, 1)}</div>
+          <div className="grid size-12 place-items-center rounded-xl bg-brand font-display text-xl font-semibold text-brand-ink" aria-hidden>{firm.name.slice(0, 1)}</div>
           <div className="min-w-0">
-            <p className="truncate font-medium">{firm.name}</p>
-            <p className="text-xs text-muted">Profile: <span className={firm.published ? "text-good" : "text-brand"}>{status}</span></p>
+            <p className="truncate font-semibold text-white">{firm.name}</p>
+            <p className="text-xs text-white/60">Profile: <span className={firm.published ? "text-emerald-400" : "text-sky-300"}>{status}</span></p>
           </div>
         </div>
         <DashNav groups={groups} />
-        <form action={signOut} className="mt-6 hidden lg:block"><button className="text-sm text-muted hover:text-ink">Sign out</button></form>
+        <form action={signOut} className="mt-6 hidden lg:block"><button className="text-sm text-white/60 hover:text-white">Sign out</button></form>
       </aside>
     }>{children}</FirmShell>
   );
